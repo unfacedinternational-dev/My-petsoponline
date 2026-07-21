@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pawstolove — Everyday supplies for very good animals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Work+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF6EC;
+    --ink:#1E2B22;
+    --forest:#2F4A38;
+    --coral:#F0552F;
+    --lime:#C7D94B;
+    --sky:#4E86C7;
+    --cream-card:#FFFFFF;
+    --line: rgba(30,43,34,0.12);
+    --radius: 22px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x:hidden;
+  }
+
+  h1,h2,h3, .display{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+
+  .mono{
+    font-family:'Space Mono', monospace;
+  }
+
+  a{ color:inherit; }
+
+  ::selection{ background: var(--lime); color: var(--ink); }
+
+  :focus-visible{
+    outline: 3px solid var(--sky);
+    outline-offset: 3px;
+  }
+
+  /* ---------- layout shells ---------- */
+  .wrap{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* ---------- nav ---------- */
+  nav.topbar{
+    position: sticky;
+    top:0;
+    z-index: 50;
+    background: rgba(251,246,236,0.86);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 18px 32px;
+    max-width: 1180px;
+    margin:0 auto;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size: 22px;
+    font-weight:700;
+  }
+  .logo-mark{
+    width:34px; height:34px;
+    border-radius: 10px;
+    background: var(--coral);
+    display:flex;align-items:center;justify-content:center;
+    transform: rotate(-6deg);
+  }
+  .nav-links{
+    display:flex;
+    gap:34px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .nav-links a{ text-decoration:none; opacity:0.8; transition: opacity .2s; }
+  .nav-links a:hover{ opacity:1; }
+  .nav-cta{
+    display:flex; align-items:center; gap:16px;
+  }
+  .cart-btn{
+    width:42px;height:42px;border-radius:50%;
+    border:1.5px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    background:transparent;cursor:pointer;
+    position:relative;
+  }
+  .cart-count{
+    position:absolute;
+    top:-6px; right:-6px;
+    background: var(--coral);
+    color: var(--paper);
+    font-family:'Space Mono', monospace;
+    font-size: 11px;
+    min-width:19px; height:19px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    padding: 0 3px;
+  }
+
+  /* ---------- cart drawer ---------- */
+  .cart-overlay{
+    position:fixed; inset:0;
+    background: rgba(30,43,34,0.4);
+    z-index: 90;
+    opacity:0; pointer-events:none;
+    transition: opacity .25s ease;
+  }
+  .cart-overlay.open{ opacity:1; pointer-events:auto; }
+
+  .cart-drawer{
+    position:fixed;
+    top:0; right:0;
+    height:100%;
+    width: min(400px, 92vw);
+    background: var(--paper);
+    z-index: 95;
+    box-shadow: -20px 0 50px rgba(30,43,34,0.25);
+    transform: translateX(100%);
+    transition: transform .3s cubic-bezier(.2,.8,.3,1);
+    display:flex;
+    flex-direction:column;
+  }
+  .cart-drawer.open{ transform: translateX(0); }
+
+  .cart-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 24px 26px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cart-head h3{ font-size:20px; }
+  .cart-close{
+    width:36px;height:36px;border-radius:50%;
+    border:1.5px solid var(--ink);
+    background:transparent; cursor:pointer;
+    font-size:16px;
+  }
+  .cart-items{
+    flex:1;
+    overflow-y:auto;
+    padding: 10px 26px;
+  }
+  .cart-empty{
+    text-align:center;
+    opacity:0.55;
+    padding: 60px 10px;
+    font-size:14px;
+  }
+  .cart-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .cart-row-info{ flex:1; }
+  .cart-row-info h4{ font-family:'Fredoka',sans-serif; font-size:15px; font-weight:600; margin:0 0 4px; }
+  .cart-row-info .mono{ font-size:13px; opacity:0.7; }
+  .qty-control{
+    display:flex; align-items:center; gap:8px;
+  }
+  .qty-control button{
+    width:26px; height:26px; border-radius:50%;
+    border:1.5px solid var(--ink);
+    background:transparent; cursor:pointer;
+    font-size:14px; line-height:1;
+  }
+  .qty-control span{ font-family:'Space Mono', monospace; font-size:14px; min-width:16px; text-align:center; }
+  .cart-remove{
+    background:none; border:none; cursor:pointer;
+    opacity:0.45; font-size:13px; text-decoration:underline;
+  }
+  .cart-foot{
+    padding: 20px 26px 26px;
+    border-top: 1px solid var(--line);
+  }
+  .cart-subtotal{
+    display:flex; justify-content:space-between;
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:17px;
+    margin-bottom:16px;
+  }
+  .checkout-btn{
+    width:100%;
+    background: var(--ink); color: var(--paper);
+    border:none; padding:16px; border-radius:100px;
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:16px;
+    cursor:pointer;
+  }
+  .checkout-btn:disabled{ opacity:0.4; cursor:not-allowed; }
+  .order-confirm{
+    text-align:center;
+    padding: 18px 6px 4px;
+    font-size:13.5px;
+    opacity:0.75;
+    display:none;
+  }
+  .order-confirm.show{ display:block; }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    padding: 90px 0 40px;
+    perspective: 1400px;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 40px;
+    align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    text-transform: uppercase;
+    letter-spacing:0.08em;
+    background: var(--lime);
+    padding: 7px 14px;
+    border-radius: 100px;
+    margin-bottom: 22px;
+  }
+  .hero h1{
+    font-size: clamp(2.6rem, 5.4vw, 4.4rem);
+    line-height: 0.98;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color: var(--coral);
+  }
+  .hero p.lede{
+    font-size: 19px;
+    line-height:1.55;
+    max-width: 480px;
+    margin-top: 22px;
+    opacity: 0.82;
+  }
+  .hero-ctas{
+    display:flex;
+    gap:16px;
+    margin-top: 34px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:16px;
+    padding: 15px 26px;
+    border-radius: 100px;
+    border:none;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    text-decoration:none;
+    transition: transform .18s ease;
+  }
+  .btn:hover{ transform: translateY(-2px); }
+  .btn-primary{ background: var(--ink); color: var(--paper); }
+  .btn-ghost{ background: transparent; color:var(--ink); border:1.5px solid var(--ink); }
+
+  /* ---------- 3D floating shelf ---------- */
+  .shelf{
+    position:relative;
+    height: 460px;
+    transform-style: preserve-3d;
+  }
+  .shelf-back{
+    position:absolute;
+    inset: 30px 0 60px 0;
+    background: linear-gradient(160deg, var(--forest), #1e3327);
+    border-radius: 32px;
+    transform: translateZ(-40px);
+    box-shadow: 0 40px 60px -20px rgba(30,43,34,0.35);
+  }
+  .float-item{
+    position:absolute;
+    transform-style: preserve-3d;
+    will-change: transform;
+    filter: drop-shadow(0 18px 20px rgba(0,0,0,0.25));
+  }
+  .float-item svg{ display:block; }
+
+  .item-bone{ top: 8%; left: 6%; width: 130px; animation: float1 7s ease-in-out infinite; }
+  .item-ball{ top: 46%; left: -2%; width: 96px; animation: float2 6s ease-in-out infinite; }
+  .item-bowl{ bottom: 6%; left: 18%; width: 150px; animation: float3 8s ease-in-out infinite; }
+  .item-collar{ top: 4%; right: 4%; width: 120px; animation: float2 6.5s ease-in-out infinite; }
+  .item-brush{ bottom: 14%; right: 10%; width: 110px; animation: float1 7.5s ease-in-out infinite; }
+  .item-yarn{ top: 50%; right: 24%; width: 88px; animation: float3 6.8s ease-in-out infinite; }
+
+  @keyframes float1{
+    0%,100%{ transform: translateY(0) rotateY(0deg) rotateZ(-4deg); }
+    50%{ transform: translateY(-22px) rotateY(24deg) rotateZ(4deg); }
+  }
+  @keyframes float2{
+    0%,100%{ transform: translateY(0) rotateY(0deg) rotateX(6deg); }
+    50%{ transform: translateY(-16px) rotateY(-30deg) rotateX(-6deg); }
+  }
+  @keyframes float3{
+    0%,100%{ transform: translateY(0) rotateY(0deg) rotateZ(3deg); }
+    50%{ transform: translateY(-20px) rotateY(18deg) rotateZ(-3deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .float-item{ animation: none !important; }
+    html{ scroll-behavior:auto; }
+  }
+
+  /* ---------- aisles ---------- */
+  .aisles{ padding: 70px 0 20px; }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom: 34px;
+    gap: 20px;
+    flex-wrap:wrap;
+  }
+  .section-head h2{ font-size: clamp(1.8rem, 3vw, 2.6rem); }
+  .section-tag{
+    font-family:'Space Mono', monospace;
+    font-size:13px;
+    opacity:0.6;
+    max-width: 320px;
+  }
+  .aisle-row{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+  .aisle-card{
+    background: var(--cream-card);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 20px;
+    text-align:center;
+    text-decoration:none;
+    color:var(--ink);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .aisle-card:hover{
+    transform: translateY(-6px);
+    box-shadow: 0 20px 30px -18px rgba(30,43,34,0.3);
+    border-color: var(--ink);
+  }
+  .aisle-icon{ font-size: 34px; display:block; margin-bottom:12px; }
+  .aisle-card h3{ font-size:17px; margin-bottom:4px; }
+  .aisle-card span{ font-size:13px; opacity:0.6; }
+
+  /* ---------- product grid ---------- */
+  .shop{ padding: 90px 0; }
+  .product-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 26px;
+    perspective: 1200px;
+  }
+  .product-card{
+    background: var(--cream-card);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--line);
+    padding: 30px 26px 26px;
+    transform-style: preserve-3d;
+    transition: transform .35s cubic-bezier(.2,.8,.3,1), box-shadow .35s ease;
+    position:relative;
+  }
+  .product-card:hover{
+    transform: rotateX(6deg) rotateY(-8deg) translateY(-8px);
+    box-shadow: 24px 30px 40px -22px rgba(30,43,34,0.35);
+  }
+  .product-visual{
+    height:180px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom: 18px;
+    transform: translateZ(30px);
+  }
+  .product-visual svg{ width: 130px; filter: drop-shadow(0 14px 14px rgba(0,0,0,0.18)); }
+  .product-badge{
+    position:absolute;
+    top: 22px; left: 22px;
+    background: var(--lime);
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    padding: 5px 10px;
+    border-radius: 100px;
+    text-transform:uppercase;
+    letter-spacing: .05em;
+  }
+  .product-card h3{ font-size: 19px; margin-bottom: 6px; }
+  .product-card .desc{ font-size: 14px; opacity:0.65; line-height:1.5; margin-bottom:16px; }
+  .product-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .price{ font-family:'Space Mono', monospace; font-weight:700; font-size:17px; }
+  .add-btn{
+    width:40px;height:40px;
+    border-radius:50%;
+    border:1.5px solid var(--ink);
+    background:transparent;
+    cursor:pointer;
+    font-size: 18px;
+    line-height:1;
+    transition: background .2s ease, color .2s ease;
+  }
+  .add-btn:hover{ background: var(--ink); color: var(--paper); }
+
+  /* ---------- why strip ---------- */
+  .why{ padding: 40px 0 100px; }
+  .why-grid{
+    display:grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 20px;
+  }
+  .why-card{
+    border-radius: var(--radius);
+    padding: 30px 26px;
+    background: var(--forest);
+    color: var(--paper);
+  }
+  .why-card:nth-child(2){ background: var(--coral); }
+  .why-card:nth-child(3){ background: var(--sky); }
+  .why-card h3{ font-size:19px; margin-bottom:10px; }
+  .why-card p{ font-size:14px; line-height:1.55; opacity:0.92; margin:0; }
+
+  /* ---------- footer ---------- */
+  footer{
+    background: var(--ink);
+    color: var(--paper);
+    padding: 60px 0 30px;
+  }
+  .foot-grid{
+    display:grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 40px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid rgba(251,246,236,0.15);
+  }
+  footer h3{ font-size: 15px; margin-bottom:16px; opacity:0.6; text-transform:uppercase; letter-spacing:.06em; font-family:'Space Mono',monospace; font-weight:400; }
+  footer ul{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px; font-size:14px; }
+  .newsletter-form{ display:flex; gap:10px; margin-top:14px; }
+  .newsletter-form input{
+    flex:1;
+    padding: 12px 16px;
+    border-radius: 100px;
+    border:1px solid rgba(251,246,236,0.3);
+    background:transparent;
+    color:var(--paper);
+    font-family:'Work Sans',sans-serif;
+  }
+  .newsletter-form input::placeholder{ color: rgba(251,246,236,0.5); }
+  .newsletter-form button{
+    background: var(--lime); color:var(--ink); border:none;
+    padding: 12px 22px; border-radius:100px; font-family:'Fredoka',sans-serif; font-weight:600; cursor:pointer;
+  }
+  .foot-bottom{
+    display:flex; justify-content:space-between; padding-top:24px; font-size:13px; opacity:0.55; flex-wrap:wrap; gap:10px;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 920px){
+    .hero-grid{ grid-template-columns: 1fr; }
+    .shelf{ height: 340px; }
+    .aisle-row{ grid-template-columns: repeat(2,1fr); }
+    .product-grid{ grid-template-columns: repeat(2,1fr); }
+    .why-grid{ grid-template-columns: 1fr; }
+    .foot-grid{ grid-template-columns: 1fr; gap:28px; }
+    .nav-links{ display:none; }
+  }
+  @media (max-width: 560px){
+    .product-grid{ grid-template-columns: 1fr; }
+    .aisle-row{ grid-template-columns: 1fr; }
+    .wrap{ padding:0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">
+      <span class="logo-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 3 5 6.5 5c2 0 3.2 1 4.5 2.5C12.3 6 13.5 5 15.5 5 19 5 21.5 8.5 21.5 12.5 19 16.65 12 21 12 21Z" fill="#FBF6EC"/></svg>
+      </span>
+      Pawstolove
+    </div>
+    <div class="nav-links">
+      <a href="#shop">Shop</a>
+      <a href="#aisles">Aisles</a>
+      <a href="#why">Why Pawstolove</a>
+      <a href="#join">Community</a>
+    </div>
+    <div class="nav-cta">
+      <button class="cart-btn" id="cartBtn" aria-label="Open cart">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h2l2.4 12.2a2 2 0 0 0 2 1.8h8.6a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">🐾 restocked every friday</span>
+      <h1>Restock the<br>good <em>life.</em></h1>
+      <p class="lede">Food, toys, and gear for the animal who runs your household. Picked by people who've actually been sniffed, pawed at, and judged by their pets.</p>
+      <div class="hero-ctas">
+        <a href="#shop" class="btn btn-primary">Browse the shelves →</a>
+        <a href="#aisles" class="btn btn-ghost">See all aisles</a>
+      </div>
+    </div>
+
+    <div class="shelf" id="shelf">
+      <div class="shelf-back"></div>
+
+      <div class="float-item item-bone">
+        <svg viewBox="0 0 120 70" width="130">
+          <defs><linearGradient id="boneGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#E8E1D0"/>
+          </linearGradient></defs>
+          <path d="M20 30c-8-4-18 2-16 11 2 8 12 10 17 4l46-2c5 7 16 6 18-2 2-9-9-16-17-11-6-9-19-9-25 0-6-9-17-9-23 0Z" fill="url(#boneGrad)" stroke="#C9BFA4" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <div class="float-item item-ball">
+        <svg viewBox="0 0 100 100" width="96">
+          <circle cx="50" cy="50" r="42" fill="#C7D94B" stroke="#9BAA33" stroke-width="2"/>
+          <path d="M12 40c20 10 56 10 76 0M12 62c20-10 56-10 76 0" stroke="#FBF6EC" stroke-width="3" fill="none"/>
+        </svg>
+      </div>
+
+      <div class="float-item item-bowl">
+        <svg viewBox="0 0 160 90" width="150">
+          <ellipse cx="80" cy="30" rx="70" ry="24" fill="#4E86C7"/>
+          <path d="M10 30c0 26 31 47 70 47s70-21 70-47" fill="#3A6BA5"/>
+          <ellipse cx="80" cy="28" rx="52" ry="16" fill="#F0552F"/>
+        </svg>
+      </div>
+
+      <div class="float-item item-collar">
+        <svg viewBox="0 0 120 120" width="120">
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#F0552F" stroke-width="14"/>
+          <circle cx="60" cy="106" r="9" fill="#FFD766" stroke="#C9962E" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div class="float-item item-brush">
+        <svg viewBox="0 0 100 130" width="110">
+          <rect x="30" y="55" width="40" height="65" rx="18" fill="#2F4A38"/>
+          <rect x="10" y="10" width="80" height="50" rx="16" fill="#F0552F"/>
+          <g stroke="#FBF6EC" stroke-width="3">
+            <line x1="24" y1="26" x2="24" y2="46"/>
+            <line x1="38" y1="22" x2="38" y2="50"/>
+            <line x1="52" y1="22" x2="52" y2="50"/>
+            <line x1="66" y1="26" x2="66" y2="46"/>
+            <line x1="78" y1="30" x2="78" y2="42"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="float-item item-yarn">
+        <svg viewBox="0 0 100 100" width="88">
+          <circle cx="50" cy="50" r="40" fill="#F0552F"/>
+          <path d="M12 42c30 14 60 8 76-10M10 58c30 12 66 6 80-14M18 72c26 8 54 2 68-16" stroke="#C7332E" stroke-width="3" fill="none" opacity="0.55"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="aisles" id="aisles">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Shop by aisle</h2>
+      <p class="section-tag">Four sections. No wandering the whole store for one bag of kibble.</p>
+    </div>
+    <div class="aisle-row">
+      <a href="#shop" class="aisle-card">
+        <span class="aisle-icon">🍖</span>
+        <h3>Food &amp; Treats</h3>
+        <span>38 items</span>
+      </a>
+      <a href="#shop" class="aisle-card">
+        <span class="aisle-icon">🎾</span>
+        <h3>Toys</h3>
+        <span>52 items</span>
+      </a>
+      <a href="#shop" class="aisle-card">
+        <span class="aisle-icon">🧴</span>
+        <h3>Grooming</h3>
+        <span>21 items</span>
+      </a>
+      <a href="#shop" class="aisle-card">
+        <span class="aisle-icon">🛏️</span>
+        <h3>Comfort &amp; Home</h3>
+        <span>29 items</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="shop" id="shop">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>This week's shelf</h2>
+      <p class="section-tag">Tilt your cursor over a card — everything on our shelves has a little weight to it.</p>
+    </div>
+
+    <div class="product-grid">
+
+      <div class="product-card">
+        <span class="product-badge">Bestseller</span>
+        <div class="product-visual">
+          <svg viewBox="0 0 120 70">
+            <path d="M20 30c-8-4-18 2-16 11 2 8 12 10 17 4l46-2c5 7 16 6 18-2 2-9-9-16-17-11-6-9-19-9-25 0-6-9-17-9-23 0Z" fill="#FFFDF8" stroke="#C9BFA4" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <h3>Slow-Bake Marrow Bone</h3>
+        <p class="desc">Single-ingredient, oven-dried for six hours. The good kind of chew.</p>
+        <div class="product-foot">
+          <span class="price mono">₱249</span>
+          <button class="add-btn" aria-label="Add to cart" data-id="bone" data-name="Slow-Bake Marrow Bone" data-price="249">+</button>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-visual">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="#C7D94B" stroke="#9BAA33" stroke-width="2"/>
+            <path d="M12 40c20 10 56 10 76 0M12 62c20-10 56-10 76 0" stroke="#FBF6EC" stroke-width="3" fill="none"/>
+          </svg>
+        </div>
+        <h3>Squeaker Fetch Ball</h3>
+        <p class="desc">Bounces true, floats in water, survives the backyard trial by teeth.</p>
+        <div class="product-foot">
+          <span class="price mono">₱180</span>
+          <button class="add-btn" aria-label="Add to cart" data-id="ball" data-name="Squeaker Fetch Ball" data-price="180">+</button>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <span class="product-badge">New</span>
+        <div class="product-visual">
+          <svg viewBox="0 0 160 90">
+            <ellipse cx="80" cy="30" rx="70" ry="24" fill="#4E86C7"/>
+            <path d="M10 30c0 26 31 47 70 47s70-21 70-47" fill="#3A6BA5"/>
+            <ellipse cx="80" cy="28" rx="52" ry="16" fill="#F0552F"/>
+          </svg>
+        </div>
+        <h3>Non-Tip Ceramic Bowl</h3>
+        <p class="desc">Weighted base so dinner stays put, even for the enthusiastic eaters.</p>
+        <div class="product-foot">
+          <span class="price mono">₱420</span>
+          <button class="add-btn" aria-label="Add to cart" data-id="bowl" data-name="Non-Tip Ceramic Bowl" data-price="420">+</button>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-visual">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#F0552F" stroke-width="14"/>
+            <circle cx="60" cy="106" r="9" fill="#FFD766" stroke="#C9962E" stroke-width="2"/>
+          </svg>
+        </div>
+        <h3>Woven Rope Collar</h3>
+        <p class="desc">Soft-core rope core, brass ring, adjustable across six sizes.</p>
+        <div class="product-foot">
+          <span class="price mono">₱310</span>
+          <button class="add-btn" aria-label="Add to cart" data-id="collar" data-name="Woven Rope Collar" data-price="310">+</button>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-visual">
+          <svg viewBox="0 0 100 130">
+            <rect x="30" y="55" width="40" height="65" rx="18" fill="#2F4A38"/>
+            <rect x="10" y="10" width="80" height="50" rx="16" fill="#F0552F"/>
+            <g stroke="#FBF6EC" stroke-width="3">
+              <line x1="24" y1="26" x2="24" y2="46"/>
+              <line x1="38" y1="22" x2="38" y2="50"/>
+              <line x1="52" y1="22" x2="52" y2="50"/>
+              <line x1="66" y1="26" x2="66" y2="46"/>
+              <line x1="78" y1="30" x2="78" y2="42"/>
+            </g>
+          </svg>
+        </div>
+        <h3>Undercoat Slicker Brush</h3>
+        <p class="desc">Fine pins for shedding season, ergonomic handle for long grooming days.</p>
+        <div class="product-foot">
+          <span class="price mono">₱395</span>
+          <button class="add-btn" aria-label="Add to cart" data-id="brush" data-name="Undercoat Slicker Brush" data-price="395">+</button>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <span class="product-badge">Cat pick</span>
+        <div class="product-visual">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" fill="#F0552F"/>
+            <path d="M12 42c30 14 60 8 76-10M10 58c30 12 66 6 80-14M18 72c26 8 54 2 68-16" stroke="#C7332E" stroke-width="3" fill="none" opacity="0.55"/>
+          </svg>
+        </div>
+        <h3>Wool Yarn Ball, Catnip Core</h3>
+        <p class="desc">Hand-wound wool with a hidden catnip center. No refills needed for months.</p>
+        <div class="product-foot">
+          <span class="price mono">₱145</span>
+          <button class="add-btn" aria-label="Add to cart" data-id="yarn" data-name="Wool Yarn Ball, Catnip Core" data-price="145">+</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="why" id="why">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Why pet parents restock here</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <h3>Vet-checked ingredients</h3>
+        <p>Every food and treat item is reviewed against a shared ingredient blacklist before it reaches the shelf.</p>
+      </div>
+      <div class="why-card">
+        <h3>Same-week delivery</h3>
+        <p>Order by Wednesday, it's on the doorstep by Friday — no more rationing the last cup of kibble.</p>
+      </div>
+      <div class="why-card">
+        <h3>Real return policy</h3>
+        <p>If your animal rejects it (it happens), send it back within 30 days, chew marks and all.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="join">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="logo" style="margin-bottom:14px;">
+          <span class="logo-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 3 5 6.5 5c2 0 3.2 1 4.5 2.5C12.3 6 13.5 5 15.5 5 19 5 21.5 8.5 21.5 12.5 19 16.65 12 21 12 21Z" fill="#FBF6EC"/></svg>
+          </span>
+          Pawstolove
+        </div>
+        <p style="max-width:320px; font-size:14px; opacity:0.7; line-height:1.6;">Get one email a month: restock reminders, a new-arrival or two, nothing you didn't ask for.</p>
+        <form class="newsletter-form" onsubmit="return false;">
+          <input type="email" placeholder="you@email.com" aria-label="Email address">
+          <button type="submit">Join</button>
+        </form>
+      </div>
+      <div>
+        <h3>Shop</h3>
+        <ul>
+          <li><a href="#shop">Food &amp; Treats</a></li>
+          <li><a href="#shop">Toys</a></li>
+          <li><a href="#shop">Grooming</a></li>
+          <li><a href="#shop">Comfort &amp; Home</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Pawstolove</h3>
+        <ul>
+          <li><a href="#why">Why us</a></li>
+          <li><a href="#">Shipping</a></li>
+          <li><a href="#">Returns</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Pawstolove. Made for very good animals.</span>
+      <span>Manila, Philippines</span>
+    </div>
+  </div>
+</footer>
+
+<div class="cart-overlay" id="cartOverlay"></div>
+<div class="cart-drawer" id="cartDrawer" aria-label="Shopping cart">
+  <div class="cart-head">
+    <h3>Your cart</h3>
+    <button class="cart-close" id="cartClose" aria-label="Close cart">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">Your cart's empty. Go toss something in from the shelf.</div>
+  </div>
+  <div class="cart-foot">
+    <div class="cart-subtotal">
+      <span>Subtotal</span>
+      <span class="mono" id="cartSubtotal">₱0</span>
+    </div>
+    <button class="checkout-btn" id="checkoutBtn" disabled>Checkout</button>
+    <p class="order-confirm" id="orderConfirm">🐾 Order placed! A confirmation will land in your inbox shortly.</p>
+  </div>
+</div>
+
+<script>
+  // gentle parallax tilt for the hero shelf, following the cursor
+  const shelf = document.getElementById('shelf');
+  const items = document.querySelectorAll('.float-item');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (shelf && !reduceMotion) {
+    shelf.addEventListener('mousemove', (e) => {
+      const rect = shelf.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      items.forEach((item, i) => {
+        const depth = (i % 3 + 1) * 6;
+        item.style.transform = `translate(${x * depth}px, ${y * depth}px)`;
+      });
+    });
+    shelf.addEventListener('mouseleave', () => {
+      items.forEach(item => { item.style.transform = ''; });
+    });
+  }
+
+  // ---------- cart ----------
+  const CART_KEY = 'pawstolove_cart';
+
+  function loadCart(){
+    try{
+      return JSON.parse(localStorage.getItem(CART_KEY)) || [];
+    }catch(e){ return []; }
+  }
+  function saveCart(cart){
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  }
+
+  let cart = loadCart();
+
+  const cartBtn = document.getElementById('cartBtn');
+  const cartOverlay = document.getElementById('cartOverlay');
+  const cartDrawer = document.getElementById('cartDrawer');
+  const cartClose = document.getElementById('cartClose');
+  const cartItemsEl = document.getElementById('cartItems');
+  const cartCountEl = document.getElementById('cartCount');
+  const cartSubtotalEl = document.getElementById('cartSubtotal');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+  const orderConfirm = document.getElementById('orderConfirm');
+
+  function openCart(){
+    cartOverlay.classList.add('open');
+    cartDrawer.classList.add('open');
+  }
+  function closeCart(){
+    cartOverlay.classList.remove('open');
+    cartDrawer.classList.remove('open');
+  }
+
+  cartBtn.addEventListener('click', openCart);
+  cartClose.addEventListener('click', closeCart);
+  cartOverlay.addEventListener('click', closeCart);
+
+  function addToCart(id, name, price){
+    const existing = cart.find(item => item.id === id);
+    if (existing){
+      existing.qty += 1;
+    } else {
+      cart.push({ id, name, price, qty: 1 });
+    }
+    saveCart(cart);
+    renderCart();
+    openCart();
+  }
+
+  function changeQty(id, delta){
+    const item = cart.find(i => i.id === id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0){
+      cart = cart.filter(i => i.id !== id);
+    }
+    saveCart(cart);
+    renderCart();
+  }
+
+  function removeItem(id){
+    cart = cart.filter(i => i.id !== id);
+    saveCart(cart);
+    renderCart();
+  }
+
+  function renderCart(){
+    const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+    cartCountEl.textContent = totalQty;
+
+    if (cart.length === 0){
+      cartItemsEl.innerHTML = `<div class="cart-empty">Your cart's empty. Go toss something in from the shelf.</div>`;
+      checkoutBtn.disabled = true;
+      cartSubtotalEl.textContent = '₱0';
+      return;
+    }
+
+    checkoutBtn.disabled = false;
+    let subtotal = 0;
+    cartItemsEl.innerHTML = cart.map(item => {
+      const lineTotal = item.price * item.qty;
+      subtotal += lineTotal;
+      return `
+        <div class="cart-row">
+          <div class="cart-row-info">
+            <h4>${item.name}</h4>
+            <span class="mono">₱${item.price} each</span><br>
+            <button class="cart-remove" data-remove="${item.id}">remove</button>
+          </div>
+          <div class="qty-control">
+            <button data-decr="${item.id}" aria-label="Decrease quantity">−</button>
+            <span>${item.qty}</span>
+            <button data-incr="${item.id}" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    cartSubtotalEl.textContent = `₱${subtotal.toLocaleString()}`;
+
+    cartItemsEl.querySelectorAll('[data-incr]').forEach(btn => {
+      btn.addEventListener('click', () => changeQty(btn.dataset.incr, 1));
+    });
+    cartItemsEl.querySelectorAll('[data-decr]').forEach(btn => {
+      btn.addEventListener('click', () => changeQty(btn.dataset.decr, -1));
+    });
+    cartItemsEl.querySelectorAll('[data-remove]').forEach(btn => {
+      btn.addEventListener('click', () => removeItem(btn.dataset.remove));
+    });
+  }
+
+  document.querySelectorAll('.add-btn[data-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      addToCart(btn.dataset.id, btn.dataset.name, Number(btn.dataset.price));
+    });
+  });
+
+  checkoutBtn.addEventListener('click', () => {
+    orderConfirm.classList.add('show');
+    cart = [];
+    saveCart(cart);
+    renderCart();
+    setTimeout(() => {
+      orderConfirm.classList.remove('show');
+      closeCart();
+    }, 2600);
+  });
+
+  renderCart();
+</script>
+
+</body>
+</html>
